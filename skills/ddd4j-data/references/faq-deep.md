@@ -4,7 +4,7 @@
 
 1. **Can snapshot and event sourcing mix?** The same aggregate must not mix them.
 2. **Is a JPA Entity an AggregateRoot?** Keep them separate unless an explicit trade-off justifies the merge.
-3. **Does native MyBatis support delete?** The default mapper does not define it; implement it explicitly.
+3. **Does native MyBatis support delete?** On 2.0.x `MybatisCrudMapper<P>` declares `deleteById(Serializable id)`. Supply tenant-safe SQL for it. The order mapper performs a logical update.
 4. **Can R2DBC join a blocking transaction?** Cannot be assumed.
 5. **Is Panache only for Quarkus?** Yes — it is the matching runtime adapter.
 6. **Is Projection always real-time?** No — define latency and recovery.

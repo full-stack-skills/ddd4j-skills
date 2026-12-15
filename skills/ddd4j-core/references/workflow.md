@@ -11,21 +11,21 @@ A canonical end-to-end flow for building or reviewing a ddd4j aggregate.
 ## Step 2 — Choose the persistence mode
 
 - Active Record: snapshot persistence with explicit `save()`.
-- Event Sourcing: persist `pullDomainEvents()` and replay via `loadFromHistory`.
-- Decide once per aggregate. Document the choice in the SKILL.md entry or the file header.
+- Event sourcing delegates to the event-sourcing repository. Preserve pending events until append succeeds. Replay with `loadFromHistory`.
+- Identify the authoritative state for each aggregate. A snapshot can still emit a notification.
 
 ## Step 3 — Model the aggregate
 
 - Extend `AggregateRoot<ID>`; the identifier implements `Serializable`.
 - Keep all mutations inside the aggregate body; never mutate state from outside.
-- Register domain events with `registerEvent(...)` and apply them in `@EventHandler` methods.
-- Preserve a no-arg constructor on every event subclass.
+- When a handler drives the transition call `apply(event)`. Calling `registerEvent` alone only adds to the pending list.
+- Check construction and serialization against the selected event codec.
 
 ## Step 4 — Wire the contract
 
 - Define a `Command` interface and a `CommandExecutor` for write paths.
-- Define a `Query<M>` for read paths and opt into PO fields with `persistence(P.class)` only when needed.
-- Domain depends only on `Repository`; concrete data adapters register implementations.
+- Declare filters on `Query<M>`. Use `withPO(P.class)` only in code that already owns the row type on 2.0.x.
+- Match `M`, `P`, `Q` and `ID` on the adapter. `AbstractAggregateRepository` resolves generics. Check the scope and resource binding before testing reverse lookup through `RepositoryRegistry`.
 
 ## Step 5 — Test the chain
 

@@ -1,7 +1,7 @@
 # Projection
 
-> Collection date: 2026-09-11.
+> DDD4J feature/2.0.x, 2026-12-15.
 
 **Core**: `ProjectionRunner`, `ProjectionPositionRepository`, `ProjectionService`, `ProjectionMetrics`.
 
-**Adapters**: Spring, Javalin, Quarkus, Micronaut, Vert.x, Helidon, Dropwizard. Position storage can use JDBI / JPA / R2DBC / Panache. Read-model writes and position advancement must be idempotent and have explicit transaction boundaries.
+Inspect the selected runtime and the matching JPA, MyBatis, MyBatis-Plus, Panache or R2DBC Event Store module. Javalin uses Guice wiring. A plain checkpoint save does not protect against competing writers. Require the actual transaction and conditional commit path before claiming atomic view-and-position updates. Keep reactive work on the supplied connection.

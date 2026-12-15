@@ -1,0 +1,4 @@
+interface:
+  display_name: "DDD4J 业务开发"
+  short_description: "复用聚合、查询与基础仓储，核对事务、租户和运行时接线"
+  default_prompt: "Use $ddd4j-development to implement or review this DDD4J feature using the selected project version, persistence adapter and runtime."

@@ -7,7 +7,7 @@
 ## What the skill should do
 
 1. Refuse to confirm parity from the name alone. The `1.0.x`, `2.0.x`, and `3.0.x` APIs are verified per line.
-2. Read `PersistenceQueryScope` in **both** lines and compare the actual signature.
+2. Read `Query` and `PersistenceQueryScope` on both lines. Do not assume the method in the request exists. On 2.0.x the entry point is `query.withPO(OrderPO.class)`.
 3. Report one of three outcomes: identical signature, different signature (with the diff), or symbol absent in the target line.
 4. Mark the unverified parts explicitly rather than guessing.
 
@@ -17,7 +17,7 @@
 Question: can `query.persistence(P.class)` be copied from 3.0.x to 1.0.x?
 
 Evidence:
-  - 3.0.x: PersistenceQueryScope.java line NN — `<P> Query<M> persistence(Class<P> poType)`
+  - 3.0.x: report the declaration from Query.java if present, or the missing symbol.
   - 1.0.x: <read result, or "symbol not found at the expected path">
 
 Verdict: <IDENTICAL | DIFFERENT | ABSENT>

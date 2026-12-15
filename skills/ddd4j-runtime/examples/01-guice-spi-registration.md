@@ -2,33 +2,19 @@
 
 ## Prompt
 
-> Our team picked Guice for a ddd4j 2.0.x service (we don't want Spring). Show me how the Module should register CommandBus, SubjectProvider, and the Repository so the static entry points actually work.
+> Our DDD4J 2.0.x service uses Guice. How do commands, the current subject and rich queries reach the correct implementations?
 
 ## What the skill should do
 
-1. Confirm the runtime port list: `CommandBus`, `DomainEventPublisher`, `SubjectProvider`, `Repository` implementations, and any `Cache` binding.
-2. Structure a Guice `Module` that binds each port exactly once, in dependency order (Repository/SubjectProvider before consumers).
-3. Wire duplicate detection: a second binding for the same executor type must fail at injector creation, not silently override.
-4. Establish the request scope binding with restore-on-every-terminal-state.
-5. Specify the runtime-testkit checks: registration, context restore, shutdown close.
+1. Trace the actual entry point. For a Guice injector, `GuiceDddModule.basic()` installs `GuiceCoreModule`, provides the event bus and installs `GuiceCommandModule`. The core module binds `DomainEventPublisher`, `SubjectProvider` and `I18nProvider` and initializes `Ddd4jGuiceRuntime`. Check how the command module discovers the application's executor bindings.
+2. Distinguish that injector path from the order sample. `JavalinCqrsApplication.startCatalog` supplies `GuiceDomainEventPublisher` and constructs a command bus with `CatalogCqrs.executor(api)`. This entry point explicitly assembles the executor. A dependency alone cannot prove discovery.
+3. Identify the actual resource owner. `CatalogDatabase.open` selects a single synchronous adapter. `MybatisPlusTradeSession` obtains the goods and order mappers from one non-autocommit SqlSession. `CatalogDatabase.inSession` nests their `withRepository` callbacks for the business work.
+4. Keep authentication and request cleanup with the host. Establish the trusted tenant before the transaction, restore the previous context on success or exception, and close owned resources on shutdown.
 
 ## Expected output
 
-```
-GuiceModule outline:
-  bind(Repository.class).to(JdbiOrderRepository.class)        // once
-  bind(SubjectProvider.class).to(ShiroSubjectProvider.class)  // once
-  CommandBus: register executors via a registrar executed at
-  injector start; duplicate executor type → CreationException (fail fast)
-
-Request scope: ddd4j scope object bound at filter entry, restores previous
-values in finally — covers success, exception, async.
-
-Testkit checks: Contexts.resolve(...) non-empty after startup; context
-restore after forced exception; close() runs once, idempotent.
-Status: plan SOURCE; testkit run NOT RUN.
-```
+Show the path from a command to its executor and the transaction-scoped repository. Show the result after commit and the rollback path on failure. Check subject isolation, duplicate executor handling, nested scope restoration and shutdown against the actual host. Identify executed checks separately from source inspection.
 
 ## Failure the skill must avoid
 
-Binding the ports in arbitrary order and assuming DI sorts it out. Guice builds the graph but does not know ddd4j's registration semantics — a `CommandBus` handler resolving before its `Repository` binding is a startup-order defect, not a DI mystery.
+Binding a transaction-local repository as a global singleton can leak a tenant or a closed session into another request. A generic Guice binding alone does not establish `RepositoryRegistry` reverse lookup by model and concrete query type.

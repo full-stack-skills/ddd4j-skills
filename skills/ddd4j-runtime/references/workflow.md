@@ -14,7 +14,7 @@ A canonical end-to-end flow for binding a framework container to ddd4j core.
 
 ## Step 3 — Register and guard
 
-- Register each SPI exactly once; fail fast on duplicate executor types.
+- Reject duplicate executor routes. Register stable providers at startup. Resolve transaction-scoped repositories only while their resources are valid. A model mapping alone does not bind an instance.
 - Use scope objects to restore previous values on unbind.
 
 ## Step 4 — Bind request context

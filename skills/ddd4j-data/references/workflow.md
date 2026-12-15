@@ -5,23 +5,22 @@ A canonical end-to-end flow for choosing and validating a ddd4j persistence stra
 ## Step 1 — Choose the persistence model
 
 - Snapshot persistence with explicit `save()` for simple aggregates.
-- Event sourcing when the aggregate history is the source of truth; persist `pullDomainEvents()` and replay via `loadFromHistory`.
+- Event sourcing when history is authoritative. Let the event-sourcing repository append pending events before clearing them. Replay with `loadFromHistory`.
 - Do not mix both on the same aggregate.
 
 ## Step 2 — Map Domain to PO
 
 - Keep `AggregateRoot` separate from the framework PO / Entity.
-- Use `DomainObjectMapper` for explicit, reviewable mappings.
-- Decide which `Query<M>` needs `persistence(P.class)` for PO fields.
+- Reuse inherited property mapping. Override `DomainObjectMapper` methods only for real differences such as immutable construction.
+- Start with declared domain filters. For adapter-specific fields 2.0.x exposes `Query.withPO(P.class)`.
 
 ## Step 3 — Pick the storage adapter
 
-- Synchronous SQL → JDBC or JDBI.
 - ORM → JPA.
 - Mapper → MyBatis (native) or MyBatis-Plus (Wrapper-based).
 - Reactive → R2DBC.
 - Quarkus → Panache.
-- Event storage → JDBI / JPA / R2DBC / Panache / EventStoreDB.
+- For event history and message storage use the matching five families in [storage selection](storage-selection.md).
 - Read model → Projection on top of any storage above.
 - Reliable publish → Transactional Outbox.
 
@@ -35,7 +34,7 @@ A canonical end-to-end flow for choosing and validating a ddd4j persistence stra
 ## Step 5 — Add Projection or Outbox when needed
 
 - Projection: define position store, scheduler, idempotent handlers.
-- Outbox: business write + event + outbox row in one transaction; relay claims atomically, confirms after send, retries with backoff, dead-letters after the limit.
+- For reliable delivery, persist the integration message with the business change. Dispatch separately and confirm after broker acknowledgement. Define retry, deduplication and terminal failure behavior.
 
 ## Step 6 — Run real-database verification
 

@@ -2,7 +2,7 @@
 
 > Collection date: 2026-09-11.
 
-1. Business write, domain event, and Outbox row share one transaction.
+1. Persist the business change and Outbox message in one transaction. A local domain notification does not imply an Event Store append or Outbox row. The 2.0.x order sample wires reliable `place` separately from payment.
 2. Relay claims atomically.
 3. Confirm after a successful send.
 4. Backoff and retry on failure.

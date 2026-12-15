@@ -10,6 +10,8 @@ license: Apache-2.0
 
 The runtime binds framework containers to the ddd4j core ports; core does not depend on any DI framework, and the runtime owns unique registration, request scope, and resource lifecycle.
 
+For a new business feature or an end-to-end repository review, start with `ddd4j-development`. Install if needed and authorized with `npx skills add full-stack-skills/ddd4j-skills --skill ddd4j-development`.
+
 ## When to Use
 
 - Registering core SPIs — `CommandBus`, `DomainEventPublisher`, `SubjectProvider`, `Cache`, `Repository` — into Spring, Guice, Quarkus CDI, Micronaut, Vert.x, Helidon, or Dropwizard.
@@ -41,7 +43,9 @@ Spring, Guice, Quarkus CDI, Micronaut, Vert.x, Helidon, Dropwizard, plus runtime
 
 ## Unified Responsibilities
 
-- Register SPIs such as CommandBus, DomainEventPublisher, SubjectProvider, and Cache/Repository.
+- Trace each required SPI to its owner. Keep singleton services separate from repositories bound to a request, tenant or connection.
+- In the 2.0.x order samples, inspect `CatalogDatabase.open` for one synchronous provider. `CatalogDatabase.inSession` nests `withRepository` callbacks. Keep a fixed SqlSession or EntityManager out of global lookup.
+- R2DBC uses `R2dbcTradeSession.execute`, transaction-bound `BaseRepositoryImpl.bind` and Reactor Context. Propagate cancellation, roll back and release the connection. Do not call synchronous rich methods in that chain.
 - Establish Request/Thread/Reactive Context.
 - Initialize dependencies and aggregate readiness.
 - Roll back in reverse order on partial failure.

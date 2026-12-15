@@ -10,6 +10,8 @@ license: Apache-2.0
 
 ddd4j's stable center is the framework-agnostic domain, CQRS, and SPI layer. The outer modules deliver data, messaging, web, authentication, caching, observability, and runtime adapters.
 
+For a new business feature or an end-to-end repository review, start with `ddd4j-development`. Install if needed and authorized with `npx skills add full-stack-skills/ddd4j-skills --skill ddd4j-development`.
+
 ## When to Use
 
 - Deciding which module should own a new capability, port, or adapter.
@@ -60,10 +62,11 @@ Do not use this skill when:
 
 1. Domain depends only on core, annotation, and necessary value types.
 2. ORM, broker, HTTP, and authentication frameworks live in the adapter layer.
-3. Static facades resolve implementations through Contexts, Registry, or SPI.
+3. Core convenience methods resolve repositories internally. Keep explicit registry access in framework or host code. The Clean rules forbid domain imports of `RepositoryRegistry` and `Contexts`.
 4. Framework runtimes own registration, request scoping, rollback, and shutdown.
 5. BOM manages versions only — it does not prove runtime wiring succeeded.
-6. The same aggregate must not mix snapshot Active Record with Event Sourcing.
+6. Keep one authoritative persistence strategy per aggregate. A snapshot-backed aggregate may still raise domain events. Distinguish pending events from a replayable Event Store.
+7. For a proposed abstraction show the downstream call before and after. A normal repository may have an empty body. Add code for real invariants, resource ownership or mapping gaps. Use the configuration, technician and order cases to justify extra work.
 
 ## Capability Boundaries
 
@@ -88,14 +91,6 @@ Do not use this skill when:
 
 ## Workflow
 
-1. Confirm the Git root, branch, and CodeGraph health.
-2. Trace core ports and their actual adapters from the call graph.
-3. Mark compile dependencies, runtime registrations, and resource lifecycles.
-4. Verify separately with architecture tests, behavior tests, and runtime evidence.
-5. Report facts, inferences, violations, and proposed landing points.
-
-## Workflow
-
 ### Step 1: Confirm the source of truth
 
 Identify the Git root, branch, and maintenance line, and verify CodeGraph health. If the graph is unavailable, fall back to text search and say so in the report.
@@ -106,7 +101,7 @@ Enumerate compile-time dependencies between modules and confirm arrows flow from
 
 ### Step 3: Trace the runtime wiring
 
-For each SPI port (`CommandBus`, `Publisher`, `SubjectProvider`, `Repository`), find the concrete adapter registered by the runtime module. Document request-scope binding, shutdown hooks, and whether context cleanup covers success, exception, and async paths.
+For each relevant port, trace the actual host binding. In the 2.0.x synchronous order examples, the host selects the adapter and the transaction supplies the repositories. The framework runtime alone cannot prove which ORM is active. Document request-scope binding, shutdown hooks, and whether context cleanup covers success, exception, and async paths.
 
 ### Step 4: Validate behavior separately
 

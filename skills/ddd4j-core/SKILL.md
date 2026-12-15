@@ -10,10 +10,12 @@ license: Apache-2.0
 
 Guide domain modeling and framework-agnostic code against the current `io.ddd4j.core` public contracts. The core boundary is: `ddd4j-core` defines DDD / CQRS / SPI; Spring, Guice, Quarkus, Javalin, MyBatis, and friends only assemble in the adapter layer.
 
+For a new business feature or an end-to-end repository review, start with `ddd4j-development`. Install if needed and authorized with `npx skills add full-stack-skills/ddd4j-skills --skill ddd4j-development`.
+
 ## When to Use
 
 - Modeling or reviewing a ddd4j domain aggregate (`AggregateRoot<ID>`) in Active Record or Event Sourcing mode.
-- Implementing the write side — `Command`, `CommandExecutor`, `CommandBus`, `Result<R>`.
+- Implementing the write side — `Command`, `CommandExecutor`, `CommandBus`, `R<T>`.
 - Implementing the read side — `Query<M>`, `PersistenceQueryScope<M, P>`, `Repository<M, ID>`.
 - Working with `DomainEvent<ID>` metadata, publication, or replay.
 - Deciding whether a dependency belongs in the domain or in the adapter layer.
@@ -60,7 +62,7 @@ Always confirm the current branch first; the 1.0.x, 2.0.x, and 3.0.x APIs are no
 ### ✅ Strong At
 
 1. `AggregateRoot<ID>` with both Active Record and Event Sourcing modes.
-2. `Command`, `CommandExecutor`, `CommandBus`, and `Result<R>` write-side contracts.
+2. `Command`, `CommandExecutor`, `CommandBus`, and `R<T>` write-side contracts.
 3. `Query<M>`, `PersistenceQueryScope<M, P>`, and `Repository<M, ID>`.
 4. `DomainEvent<ID>` metadata, publication, replay, and event handlers.
 5. `Contexts` / `ThreadContext`, `Subject`, `Cache`, and other framework-agnostic SPIs.
@@ -81,36 +83,32 @@ Always confirm the current branch first; the 1.0.x, 2.0.x, and 3.0.x APIs are no
 
 | Topic | Current Contract |
 |---|---|
-| Aggregate root | Extend `AggregateRoot<ID>`; the identifier implements `Serializable` |
+| Aggregate root | Extend `AggregateRoot<ID>` and implement `id()` with a serializable identifier |
 | Persistence mode | Choose Active Record OR Event Sourcing — never mix both on the same aggregate |
-| Events | Subclasses keep a no-arg constructor; use `registerEvent`, replay via `loadFromHistory` |
+| Events | `registerEvent` only queues an event. `apply` dispatches it and queues it. `loadFromHistory` replays without creating new pending events. |
 | Commands | `Command` expresses intent; executed by `CommandExecutor`, dispatched via `CommandBus.execute` |
-| Queries | `Query<M>` binds to the domain model; opt into PO fields with explicit `persistence(P.class)` |
-| Repository | Domain only depends on `Repository`; the implementation is registered by the data / runtime adapter |
+| Queries | Declare ordinary conditions on `Query<M>`. In 2.0.x use `withPO(P.class)` in the adapter to address persistence fields. |
+| Repository | A domain port exposes business operations. The adapter binds the live repository. Keep ORM imports and manual registry lookup out of the business domain. |
 | Context | Request / thread scopes must be released on completion — Subject or tenant data must not leak |
 | Cache | Domain depends only on the `Cache` SPI; cross-instance atomic semantics must be proven by the implementation |
 
 ## Examples
 
+In 2.0.x `WorkorderQueryContractTest`, `ConfigQuery extends Query<Config>` declares `configCode`. After binding the mapper, `query.first()` resolves the concrete query type and `config.update()` resolves the model. Both reach the same synchronous repository. `query.findExactlyOne()` returns an empty Optional for no match and rejects multiple matches. A transaction-local repository must be visible in `withRepository` for these calls. R2DBC callers use the repository publisher directly.
+
+For event sourcing, compare this method pair inside `DefaultEventSourcingRepositoryMustTest.TestOrder` with the snapshot-backed `TradeOrder.confirmPayment` sample. The former changes state through replayable events. The latter constructs the new state and records a notification.
+
 ```java
-public final class Order extends AggregateRoot<OrderId> {
-    private OrderStatus status;
+void rename(String name) {
+    apply(new OrderRenamed(new TestOrderId(id), name));
+}
 
-    public void pay() {
-        if (status == OrderStatus.PAID) {
-            throw new IllegalStateException("Order already paid");
-        }
-        registerEvent(new OrderPaid(id()));
-    }
-
-    @EventHandler
-    void apply(OrderPaid event) {
-        status = OrderStatus.PAID;
-    }
+private void onOrderRenamed(OrderRenamed event) {
+    this.status = event.getName();
 }
 ```
 
-When using event sourcing, persist `pullDomainEvents()` and stop calling snapshot-style `save()` / `update()`.
+`DefaultEventSourcingRepository.add` and `update` inspect pending `domainEvents()` and clear them after a successful append. Calling `pullDomainEvents()` before delegation would drain them and break retry.
 
 ## Workflow
 
@@ -120,15 +118,15 @@ Identify the current branch (`1.0.x`, `2.0.x`, or `3.0.x`) and read the active `
 
 ### Step 2: Choose the persistence mode
 
-Decide Active Record (snapshot `save()`) or Event Sourcing (`pullDomainEvents()` plus `loadFromHistory`). Decide once per aggregate and record the choice; never mix both on the same aggregate.
+Pick the authoritative state per aggregate. A snapshot-backed write may publish a domain notification. An event-sourced write appends history and uses `loadFromHistory` to rebuild state.
 
 ### Step 3: Model the aggregate
 
-Extend `AggregateRoot<ID>`, keep all mutations inside the aggregate body, register events with `registerEvent(...)`, apply them in `@EventHandler` methods, and preserve a no-arg constructor on every event subclass.
+Extend `AggregateRoot<ID>` and implement `id()`. Keep transitions in the aggregate. When the event drives the transition call `apply(event)` and provide an `@EventHandler` or supported `on<Type>` method. Verify the serializer and replay constructor requirements on the selected line.
 
 ### Step 4: Wire the contracts
 
-Define `Command` / `CommandExecutor` for the write path and `Query<M>` for the read path. The domain depends only on the `Repository` SPI; concrete data adapters register the implementations.
+Use the existing command path where required. Expose business ports for operations such as locking. Keep basic CRUD inherited. A `QueryBus` handler and a direct `Query<M>` repository call have distinct dispatch paths.
 
 ### Step 5: Verify behavior
 

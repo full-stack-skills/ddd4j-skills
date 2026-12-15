@@ -6,7 +6,7 @@
 
 ## What the skill should do
 
-1. Decline the one-to-one port: `BaseMapper`/`LambdaQueryWrapper` are MyBatis-Plus contracts; the Quarkus line's supported stacks are Panache, JPA, JDBI, and R2DBC — there is no wrapper-for-wrapper translation, and the skill should not invent one.
+1. Decline the one-to-one port: `BaseMapper`/`LambdaQueryWrapper` are MyBatis-Plus contracts; first inspect the Quarkus branch and the actual CDI provider. The DDD4J order sample adapts the same domain model through Panache.
 2. Note the destination skill for the source side: the existing mappers belong to the Spring Boot world (`ddd4j-boot-data`); a service-by-service move is a migration, not a mapper swap.
 3. Redirect the design question: in ddd4j-quarkus the domain depends on the `Repository` SPI and the queries are implemented in the chosen adapter — the port should start from the aggregate's query needs, not from the 40 mapper signatures.
 4. Flag the version prerequisite: the line must be fixed first (`ddd4j-quarkus-version-selection`), since supported stacks are per line.
@@ -16,7 +16,7 @@
 
 ```
 Boundary: no one-to-one BaseMapper/LambdaQueryWrapper equivalent exists on the
-ddd4j-quarkus line; the supported stacks are Panache, JPA, JDBI, R2DBC. The
+Panache path. Check the selected Quarkus branch before choosing an adapter. The
 source side (MyBatis-Plus) is ddd4j-boot-data territory.
 
 Recommended path:

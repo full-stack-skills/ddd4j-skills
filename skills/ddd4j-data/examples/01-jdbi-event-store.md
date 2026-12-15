@@ -1,23 +1,25 @@
-# Example 1 — Event Store on JDBI with optimistic versioning
+# Example 1 — Migrating a Jdbi event store request
 
 ## Prompt
 
-> We're going event sourcing for the inventory aggregate on ddd4j 2.0.x, storing events in Postgres via JDBI. Show me how the EventStore side should look.
+> We want inventory event sourcing on DDD4J 2.0.x and PostgreSQL. Can we use the old Jdbi example?
 
 ## What the skill should do
 
-1. Confirm the line and the port surface: `EventStore` / `AsyncEventStore`, `StoredEvent`, `AggregateVersionConflictException`.
-2. Show append with an expected-version check so a concurrent writer gets a conflict instead of a silent fork.
-3. Make multi-event batches atomic — all events of one transaction append or none.
-4. Serialize with `EventPayloadSerializer` and explicit event types, never the Redis object mapper.
-5. Specify the test set: conflict, rollback, concurrency, ordering, corrupted payloads — against a real Postgres container.
+1. Inspect the actual line and POM. The current 2.0.x sources have five [storage families](../references/storage-selection.md). Jdbi is retired. Establish whether this is a new project or a migration with existing streams and checkpoints.
+2. Choose a supported adapter that can join the business transaction. For a MyBatis-Plus host use `ddd4j-data-event-store-mybatisplus`. Keep the domain independent of the session.
+3. For existing streams, reconcile tenant, aggregate ID, event type, payload, versions, order and projection progress before switching. Native ESDB revisions and global cursors cannot be copied into relational row positions. Plan a verified replay or an explicit mapping. Keep the generic Relay when publishing from stored events.
 
 ## Expected output
 
-An append flow: `INSERT ... WHERE aggregate_id = ? AND version = ?` inside the caller's transaction; a zero-row update raises `AggregateVersionConflictException` so the caller reloads and retries. Batch appends wrapped in the same transaction; the version increments by the batch size.
+Follow `MybatisPlusEventStoreTest.rollbackAndCommitWithTheBusinessMapper` to explain the transaction boundary.
 
-Plus the test matrix with a Testcontainers Postgres: two concurrent appends at the same expected version → exactly one succeeds; forced mid-batch failure → zero rows persisted; replay returns events in version order. Evidence: SOURCE design; container tests NOT RUN.
+- Open a non-autocommit SqlSession. Obtain the business `PaymentMapper` and pass that mapper to both `MybatisPlusEventStore` and `MybatisPlusProjectionPositionRepository`.
+- Write the payment, append an event at expected version zero and save a position. A separate reader sees no pending event. Roll back and check all three writes disappeared.
+- Repeat with two events, commit and verify version two and the saved checkpoint. A further append at expected version zero throws `AggregateVersionConflictException`. Reload and re-evaluate the business command before any retry.
+
+This fixture uses H2. Verify PostgreSQL separately with concurrent writers, atomic batch failure, tenant isolation, ordered replay and unreadable payloads. Report which checks actually ran.
 
 ## Failure the skill must avoid
 
-An "event store" that appends with `INSERT` only and no expected-version predicate. Concurrent writers both succeed, history forks silently, and the corruption surfaces weeks later during replay.
+Recommending a removed artifact or opening an independent writer for the append can leave business state and event history inconsistent. A checkpoint in this fixture demonstrates resource sharing. A production projection must advance only after its view changes succeed.

@@ -1,6 +1,6 @@
 ---
 name: ddd4j-data
-description: Use when choosing, implementing, or reviewing ddd4j persistence with JDBC, JDBI, JPA, MyBatis, MyBatis-Plus, R2DBC, Panache, EventStore, Projection, Outbox, transactions, tenants, or Domain-to-PO mapping. 中文触发词：持久化选型、EventStore、Projection、Outbox、事务边界、租户隔离、领域对象映射、乐观并发。
+description: Use when choosing, implementing, or reviewing ddd4j persistence with JPA, MyBatis, MyBatis-Plus, Panache, R2DBC, EventStore, Projection, Outbox, transactions, tenants, or Domain-to-PO mapping. 中文触发词：持久化选型、EventStore、Projection、Outbox、事务边界、租户隔离、领域对象映射、乐观并发。
 license: Apache-2.0
 ---
 
@@ -10,9 +10,11 @@ license: Apache-2.0
 
 Pick the persistence model first, then the technology. Snapshot Repository, Event Sourcing, Projection, and Outbox are distinct responsibilities that may be combined but must not blur transaction boundaries.
 
+For a new business feature or an end-to-end repository review, start with `ddd4j-development`. Install if needed and authorized with `npx skills add full-stack-skills/ddd4j-skills --skill ddd4j-development`.
+
 ## When to Use
 
-- Choosing the persistence technology: JDBC, JDBI, JPA, MyBatis/MyBatis-Plus, R2DBC, Panache, or ESDB EventStore.
+- Choosing an aggregate repository, event history or message store for a specific DDD4J line and transaction owner.
 - Mapping between `AggregateRoot` and PO/Entity classes, and wiring `Query<M>` persistence scopes.
 - Implementing the `EventStore` / `AsyncEventStore` port with expected-version checks and atomic batch appends.
 - Building read models with `ProjectionRunner` / `ProjectionService` and `ProjectionPositionRepository`.
@@ -39,19 +41,18 @@ Do not use this skill when:
 
 | Capability | Implementation |
 |---|---|
-| Synchronous SQL | JDBC, JDBI |
 | ORM | JPA |
 | Mapper | MyBatis, MyBatis-Plus |
 | Reactive | R2DBC |
 | Quarkus ORM | Panache |
-| Event storage | JDBI / JPA / R2DBC / Panache / ESDB EventStore |
+| Event history on 2.0.x | `ddd4j-data-event-store-{jpa,mybatis,mybatisplus,panache,r2dbc}` |
 | Read model | Projection + multi-runtime scheduler / repository |
-| Reliable publish | Transactional Outbox |
+| Message state on 2.0.x | `ddd4j-data-mq-store-{jpa,mybatis,mybatisplus,panache,r2dbc}` for Outbox and Inbox |
 
 ## Core Rules
 
 1. Keep Domain `AggregateRoot` separate from PO / Entity.
-2. The `Repository` port lives in core; the implementation lives in data.
+2. Keep business ports in the domain and the concrete implementation in infrastructure. Extend the chosen `BaseRepositoryImpl` and add a technology contract only when needed. Ordinary CRUD can use an empty subclass.
 3. `Query` binds to the domain model; PO fields are mapped through a persistence scope or metadata.
 4. EventStore append must validate the expected version and batch atomicity.
 5. Projection position updates and read-model writes need an explicit transaction and idempotency.
@@ -83,15 +84,15 @@ Do not use this skill when:
 
 ### Step 1: Choose snapshot or event sourcing
 
-Decide the persistence model per aggregate: snapshot Repository (`save`/`load`) or Event Store append with `loadFromHistory`. Record the choice; never mix tracks on one aggregate.
+For current state use a business repository. `repository.save` inserts and `updateById` only updates a visible row. A synchronous model calling `save()` on an AggregateCrudRepository requests `saveOrUpdate`. For replayable history use the event-sourcing repository and its expected-version checks.
 
 ### Step 2: Define the Aggregate / PO / Query mapping
 
-Keep `AggregateRoot` free of persistence annotations; map to PO explicitly, and bind `Query<M>` to the domain model with PO fields exposed only through an explicit persistence scope or metadata.
+Declare a concrete `Query<M>` and start with matching properties. Reuse default conversion. For incompatible shapes implement the necessary `DomainObjectMapper` methods. Keep `withPO(P.class)` in the adapter. Batch optional associations in `fill` and restore mandatory children before returning an aggregate.
 
 ### Step 3: Choose the technology
 
-Select JDBC/JDBI for synchronous SQL, JPA or MyBatis/MyBatis-Plus for ORM/mapper styles, R2DBC or Panache for reactive/Quarkus, and one of the JDBI/JPA/R2DBC/Panache/EventStoreDB implementations for the `EventStore` port.
+Use the [selection matrix](references/storage-selection.md) against the effective POM. Bind the actual resource and tenant. Registration resolves type mappings separately from live instances. Use `withRepository` for scoped synchronous rich calls and Reactor Context for reactive calls.
 
 ### Step 4: Define transactions, tenants, encryption, and auditing
 
@@ -118,6 +119,8 @@ Cover dialect behavior, rollback, concurrency (`AggregateVersionConflictExceptio
 ## Deep Reference
 
 - [Storage Selection](references/storage-selection.md)
+- [Transaction and selection workflow](references/workflow.md)
+- [Handling a request for the retired Jdbi adapter](examples/01-jdbi-event-store.md)
 - [MyBatis](references/mybatis.md)
 - [EventStore](references/event-store.md)
 - [Projection](references/projection.md)

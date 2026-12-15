@@ -24,10 +24,15 @@ Install one skill:
 npx skills add full-stack-skills/ddd4j-skills --skill <skill-name>
 ```
 
-## Skills (62)
+## Start with a business use case
+
+Use [ddd4j-development](skills/ddd4j-development/SKILL.md) for a new project or a feature spanning domain, persistence and runtime. Start from [a tenant-scoped update](skills/ddd4j-development/references/new-project.md), [paging or payment](skills/ddd4j-development/references/workflow.md) and [the review criteria](skills/ddd4j-development/references/review.md). The skill also works on its own. Pick a specialist below when changing a subsystem.
+
+## Skills (63)
 
 | Skill | Use when |
 |---|---|
+| `ddd4j-development` | Building and reviewing DDD4J business features, rich queries, scoped repositories and transaction boundaries |
 | `ddd4j-version-selection` | Selecting compatible ddd4j, Boot, Cloud, Javalin, Quarkus, JDK, Maven, and POM versions |
 | `ddd4j-boot-version-selection` | Selecting one of the 13 ddd4j-boot maintenance lines for a Spring Boot/JDK/Maven baseline |
 | `ddd4j-boot-architecture` | Designing ddd4j-boot module boundaries and Spring Boot integration responsibilities |
@@ -47,7 +52,7 @@ npx skills add full-stack-skills/ddd4j-skills --skill <skill-name>
 | `ddd4j-bom` | Governing ddd4j parent, dependencies, BOM imports, Maven models, and version ownership |
 | `ddd4j-core` | Working with AggregateRoot, CQRS, DomainEvent, Repository, Context, Subject, or Cache contracts |
 | `ddd4j-kit` | Selecting ddd4j JSON, bean, string, collection, identifier, function, and reflection utilities |
-| `ddd4j-data` | Choosing JDBC, JDBI, JPA, MyBatis, R2DBC, Panache, EventStore, Projection, Outbox, and transactions |
+| `ddd4j-data` | Choosing JPA, MyBatis, MyBatis-Plus, Panache or R2DBC for business repositories, event storage, projections and delivery |
 | `ddd4j-web` | Applying common HTTP, context, error, validation, auth, idempotency, CORS, and readiness contracts across runtimes |
 | `ddd4j-auth` | Choosing and integrating Sa-Token, Shiro, or Spring Security through ddd4j Subject contracts |
 | `ddd4j-cache` | Choosing local, Redis, Redisson, JetCache, Memcached, TTL, locking, and CAS behavior |
@@ -72,7 +77,7 @@ npx skills add full-stack-skills/ddd4j-skills --skill <skill-name>
 | `ddd4j-quarkus-extension-authoring` | Building runtime/deployment modules, processors, BuildItems, recorders, and native support |
 | `ddd4j-quarkus-runtime` | Integrating CDI/Arc, buses, publishers, Subject providers, context, startup, and shutdown |
 | `ddd4j-quarkus-auth` | Integrating JWT, OIDC, Shiro, and Sa-Token support boundaries |
-| `ddd4j-quarkus-data` | Integrating Panache, JPA, JDBI, R2DBC, tenants, transactions, EventStore, and Outbox |
+| `ddd4j-quarkus-data` | Verifying Quarkus adapter availability and wiring Panache, JPA, tenants, transactions and reliable storage |
 | `ddd4j-quarkus-web` | Building Quarkus REST context, errors, auth, validation, idempotency, CORS, and readiness |
 | `ddd4j-quarkus-mq` | Integrating Kafka, NATS, other brokers, acknowledgment, lifecycle, and containers |
 | `ddd4j-quarkus-cache` | Integrating Quarkus Cache, Redis, ddd4j Cache SPI, TTL, CAS, and idempotency |

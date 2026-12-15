@@ -1,6 +1,6 @@
 ---
 name: ddd4j-quarkus-data
-description: Use when integrating Panache, JPA, JDBI, R2DBC, repositories, composite keys, tenants, transactions, EventStore, Projection, or Outbox with ddd4j-quarkus. 中文触发词：数据访问集成、Panache、JPA、JDBI、R2DBC、租户隔离、事务边界、EventStore、Outbox。
+description: Use when integrating Panache, JPA, R2DBC, repositories, composite keys, tenants, transactions, EventStore, Projection, or Outbox with ddd4j-quarkus. 中文触发词：数据访问集成、Panache、JPA、R2DBC、租户隔离、事务边界、EventStore、Outbox。
 license: Apache-2.0
 ---
 
@@ -8,11 +8,11 @@ license: Apache-2.0
 
 ## Overview
 
-Covers Panache, JPA, JDBI, R2DBC, Repository, composite keys, tenants, transactions, EventStore, Projection, and Outbox uniformly, not split per artifact. Choose 3.3.x or 4.0.x first, then read the current source.
+Check the selected ddd4j-quarkus branch and its actual `ddd4j-quarkus-data/pom.xml` modules before promising integration. Resolve the underlying DDD4J version independently. The 2.0.x framework order sample uses Panache with CDI-managed rows and JTA. A standalone R2DBC artifact does not prove the Quarkus scaffold wires it.
 
 ## When to Use
 
-- Choosing among Panache, JPA, JDBI, and R2DBC for a ddd4j-quarkus service and wiring the `Repository` SPI.
+- Selecting a supported Quarkus data integration, checking how it supplies business repositories, and verifying resource lifetimes.
 - Defining composite keys, tenant isolation, and transaction boundaries for Quarkus data access.
 - Implementing EventStore, Projection, or Outbox behavior on Quarkus with real transactional guarantees.
 - Owning datasource lifecycle: startup/shutdown observers and idempotent close.
@@ -32,13 +32,13 @@ Do not use this skill when:
 
 ## Trigger Keywords
 
-**English**: data access integration, Panache, JPA, JDBI, R2DBC, tenant isolation, transaction boundary, EventStore, Outbox, composite key
+**English**: data access integration, Panache, JPA, R2DBC, tenant isolation, transaction boundary, EventStore, Outbox, composite key
 
-**中文**: 数据访问集成, Panache, JPA, JDBI, R2DBC, 租户隔离, 事务边界, EventStore, Outbox, 复合主键
+**中文**: 数据访问集成, Panache, JPA, R2DBC, 租户隔离, 事务边界, EventStore, Outbox, 复合主键
 
 ## Core Scope
 
-Panache, JPA, JDBI, R2DBC, Repository, composite keys, tenants, transactions, EventStore, Projection, Outbox.
+Panache, JPA, R2DBC, Repository, composite keys, tenants, transactions, EventStore, Projection, Outbox.
 
 ## Core Rules
 
@@ -76,7 +76,7 @@ Fix the line via `ddd4j-quarkus-version-selection`, then locate `ddd4j-quarkus-d
 
 ### Step 2: Select the access stack
 
-Choose Panache, JPA, JDBI, or R2DBC against the consistency and reactive requirements, confirm `Repository` wiring, and define composite keys, tenant isolation, and transaction boundaries up front.
+Trace the selected persistence unit, actual key, tenant and transaction before choosing the repository. On DDD4J 2.0.x inspect `PanacheAggregateRepository<M,P,Q,ID>`, `BaseRepositoryImpl.bind` and `PanacheTradeSession`. Check any reactive extension separately.
 
 ### Step 3: Verify lifecycle and native support
 

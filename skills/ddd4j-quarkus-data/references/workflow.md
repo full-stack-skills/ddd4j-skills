@@ -9,7 +9,7 @@ A canonical end-to-end flow for wiring data access into a Quarkus service.
 
 ## Step 2 — Select the access stack
 
-- Choose Panache, JPA, JDBI, or R2DBC and confirm Repository wiring.
+- Check the selected data POM and CDI wiring. Start with its Panache or JPA adapter. Verify reactive support independently.
 - Define composite keys, tenant isolation, and transaction boundaries.
 
 ## Step 3 — Verify lifecycle and native support

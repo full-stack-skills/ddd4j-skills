@@ -24,10 +24,15 @@ npx skills add full-stack-skills/ddd4j-skills
 npx skills add full-stack-skills/ddd4j-skills --skill <skill-name>
 ```
 
-## 技能列表（62）
+## 从业务用例开始
+
+新建 DDD4J 项目或跨层实现业务时先用 [ddd4j-development](skills/ddd4j-development/SKILL.md)。可独立阅读[租户内配置更新](skills/ddd4j-development/references/new-project.md)、[技师分页与订单支付](skills/ddd4j-development/references/workflow.md)、[持久化与宿主选择](skills/ddd4j-development/references/adapters.md)和[十条审查标准](skills/ddd4j-development/references/review.md)。调整框架具体能力时，再按下表选择专项技能。
+
+## 技能列表（63）
 
 | 技能 | 适用场景 |
 |---|---|
+| `ddd4j-development` | 从业务聚合和 Query 到仓储继承、充血调用、事务接线与验收 |
 | `ddd4j-version-selection` | 选择兼容的 ddd4j、Boot、Cloud、Javalin、Quarkus、JDK、Maven 和 POM 版本 |
 | `ddd4j-boot-version-selection` | 按 Spring Boot、JDK、Maven 基线选择 13 条 ddd4j-boot 维护线 |
 | `ddd4j-boot-architecture` | 设计 ddd4j-boot 模块边界和 Spring Boot 集成职责 |
@@ -47,7 +52,7 @@ npx skills add full-stack-skills/ddd4j-skills --skill <skill-name>
 | `ddd4j-bom` | 治理 ddd4j parent、dependencies、BOM 导入、Maven 模型和版本所有权 |
 | `ddd4j-core` | AggregateRoot、CQRS、DomainEvent、Repository、Context、Subject、Cache 等核心契约 |
 | `ddd4j-kit` | 选择 ddd4j JSON、Bean、字符串、集合、标识、函数和反射工具 |
-| `ddd4j-data` | 选择 JDBC、JDBI、JPA、MyBatis、R2DBC、Panache、EventStore、Projection、Outbox 和事务 |
+| `ddd4j-data` | 选择 JPA、MyBatis、MyBatis-Plus、Panache、R2DBC，区分业务仓储、事件存储、投影与可靠投递 |
 | `ddd4j-web` | 在多运行时应用统一 HTTP、Context、错误、校验、认证、幂等、CORS 和 Readiness 契约 |
 | `ddd4j-auth` | 通过 ddd4j Subject 统一选择和集成 Sa-Token、Shiro、Spring Security |
 | `ddd4j-cache` | 选择本地缓存、Redis、Redisson、JetCache、Memcached、TTL、锁和 CAS |
@@ -72,7 +77,7 @@ npx skills add full-stack-skills/ddd4j-skills --skill <skill-name>
 | `ddd4j-quarkus-extension-authoring` | 开发 runtime/deployment、Processor、BuildItem、Recorder 和 Native 支持 |
 | `ddd4j-quarkus-runtime` | 集成 CDI/Arc、Bus、Publisher、SubjectProvider、Context、启动和关闭 |
 | `ddd4j-quarkus-auth` | 集成 JWT、OIDC、Shiro 和 Sa-Token 支持边界 |
-| `ddd4j-quarkus-data` | 集成 Panache、JPA、JDBI、R2DBC、租户、事务、EventStore 和 Outbox |
+| `ddd4j-quarkus-data` | 核实 Quarkus 适配器，接入 Panache、JPA、租户、事务、事件与消息存储 |
 | `ddd4j-quarkus-web` | 构建 Quarkus REST Context、错误、认证、校验、幂等、CORS 和 Readiness |
 | `ddd4j-quarkus-mq` | 集成 Kafka、NATS、其他 Broker、ACK、生命周期和容器 |
 | `ddd4j-quarkus-cache` | 集成 Quarkus Cache、Redis、ddd4j Cache SPI、TTL、CAS 和幂等 |
